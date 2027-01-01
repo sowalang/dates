@@ -1,0 +1,48 @@
+test Dni przez koniec miesiąca, roku i luty
+  add_days(day("2027-02-28"), 1) == day("2027-03-01")
+  add_days(day("2028-02-28"), 1) == day("2028-02-29")
+  add_days(day("2100-02-28"), 1) == day("2100-03-01")
+  add_days(day("2000-02-28"), 1) == day("2000-02-29")
+  add_days(day("2027-12-31"), 1) == day("2028-01-01")
+  add_days(day("2027-01-01"), 0) == day("2027-01-01")
+  days_between(day("2027-01-01"), day("2028-01-01")) == 365
+  days_between(day("2028-01-01"), day("2029-01-01")) == 366
+
+test Najdawniejsza i najpóźniejsza data
+  days_between(day("0000-01-01"), day("9999-12-31")) == 3652424
+  add_days(day("0000-01-01"), 3652424) == day("9999-12-31")
+  add_days(day("9999-12-31"), -3652424) == day("0000-01-01")
+  add_months(day("0000-01-31"), 119999) == day("9999-12-31")
+
+test Miesiące przez koniec roku i luty
+  add_months(day("2027-11-30"), 3) == day("2028-02-29")
+  add_months(day("2027-12-15"), 1) == day("2028-01-15")
+  add_months(day("2027-01-15"), -1) == day("2026-12-15")
+  add_months(day("2028-01-31"), 1) == day("2028-02-29")
+  add_months(day("2027-01-31"), -1) == day("2026-12-31")
+  add_months(day("2028-01-31"), -11) == day("2027-02-28")
+  add_months(day("2028-02-29"), 12) == day("2029-02-28")
+  add_months(day("2027-03-31"), 1) == day("2027-04-30")
+  add_months(day("2027-05-31"), 1) == day("2027-06-30")
+  add_months(day("2027-08-31"), 1) == day("2027-09-30")
+  add_months(day("2027-10-31"), 1) == day("2027-11-30")
+
+test Każdy dzień tygodnia
+  weekday(day("2026-12-28")) == Monday
+  weekday(day("2026-12-29")) == Tuesday
+  weekday(day("2026-12-30")) == Wednesday
+  weekday(day("2026-12-31")) == Thursday
+  weekday(day("2027-01-02")) == Saturday
+  weekday(day("2027-01-03")) == Sunday
+  weekday(day("0000-01-01")) == Saturday
+  weekday(day("1969-12-31")) == Wednesday
+
+test Sekundy przed 1970 rokiem
+  to_string(from_unix(-1)) == "1969-12-31 23:59:59"
+  to_string(from_unix(-86400)) == "1969-12-31 00:00:00"
+  to_string(from_unix(0)) == "1970-01-01 00:00:00"
+  to_unix(time("0000-01-01 00:00:00")) == -62167219200
+  to_unix(time("9999-12-31 23:59:59")) == 253402300799
+  to_string(from_unix(-62167219200)) == "0000-01-01 00:00:00"
+  to_string(add_seconds(time("2027-01-01 00:00:00"), -1)) == "2026-12-31 23:59:59"
+  seconds_between(time("2027-01-02 00:00:00"), time("2027-01-01 12:00:00")) == -43200

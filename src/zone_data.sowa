@@ -1,0 +1,9 @@
+desc Baza stref IANA. Ciała funkcji robi tools/zones. Tylko do użytku biblioteki.
+
+fn main_name(name: String) -> String
+  desc Nazwa, przy której stoją dane. Strefy bez własnych danych mają tu inną.
+  example main_name("Poland") == "Europe/Warsaw"
+
+fn zone_data(name: String) -> String
+  desc Zmiany czasu w strefie, a dla nieznanej nazwy pusty tekst. Zapis objaśnia `impl/dates.impl.sowa`.
+  example zone_data("Asia/Kathmandu") == "20476 19800 20700|-1577943676 1 2082845476 2|"

@@ -1,0 +1,78 @@
+desc Działania na datach i strefy czasowe.
+
+type Weekday = Monday | Tuesday | Wednesday | Thursday | Friday | Saturday | Sunday
+
+type Zone
+  desc Strefa czasowa z całą historią zmian. Robi ją {zone}. Pola są tylko do użytku biblioteki.
+
+  changes: List<Int>
+  offsets: List<Int>
+  rule: List<Int>
+
+fn add_days(date: Date, days: Int) -> Date
+  desc Ujemne `days` cofa. Wynik spoza lat 0–9999 to błąd programu, tak jak w pozostałych funkcjach.
+  example add_days(parse_date("2026-12-22") as Date, 14) == parse_date("2027-01-05")
+  example add_days(parse_date("2028-03-01") as Date, -1) == parse_date("2028-02-29")
+
+fn days_between(from: Date, to: Date) -> Int
+  desc Ile dni trzeba dodać do `from`, żeby wyszło `to`. Gdy `to` jest wcześniej, wynik jest ujemny.
+  example days_between(parse_date("2026-12-22") as Date, parse_date("2027-01-05") as Date) == 14
+  property add_days(from, days_between(from, to)) == to
+
+fn add_months(date: Date, months: Int) -> Date
+  desc Ten sam dzień innego miesiąca, a gdy go tam nie ma, ostatni dzień miesiąca.
+  example add_months(parse_date("2027-01-15") as Date, 1) == parse_date("2027-02-15")
+  example add_months(parse_date("2027-01-31") as Date, 1) == parse_date("2027-02-28")
+  example add_months(parse_date("2027-01-31") as Date, -2) == parse_date("2026-11-30")
+
+fn weekday(date: Date) -> Weekday
+  example weekday(parse_date("2027-01-01") as Date) == Friday
+
+fn date_of(time: DateTime) -> Date
+  desc Sam dzień, bez godziny.
+  example date_of(from_unix(1800000000)) == parse_date("2027-01-15")
+
+fn midnight(date: Date) -> DateTime
+  desc Początek dnia, godzina 00:00:00.
+  example to_string(midnight(parse_date("2027-01-15") as Date)) == "2027-01-15 00:00:00"
+  property date_of(midnight(date)) == date
+
+fn add_seconds(time: DateTime, seconds: Int) -> DateTime
+  desc Ujemne `seconds` cofa. Licz na czasie w UTC, bo w strefie ze zmianą czasu doba miewa 23 albo 25 godzin.
+  example to_string(add_seconds(midnight(parse_date("2026-12-31") as Date), 25 * 3600)) == "2027-01-01 01:00:00"
+
+fn seconds_between(from: DateTime, to: DateTime) -> Int
+  desc Ile sekund trzeba dodać do `from`, żeby wyszło `to`. Obie chwile podaj w UTC.
+  example seconds_between(from_unix(1800000000), from_unix(1800000090)) == 90
+  property add_seconds(from, seconds_between(from, to)) == to
+
+fn to_unix(utc: DateTime) -> Int
+  desc Sekundy od początku 1970 roku, np. do `exp` w JWT.
+  example to_unix(midnight(parse_date("2027-01-15") as Date)) == 1799971200
+  property from_unix(to_unix(utc)) == utc
+
+fn from_unix(seconds: Int) -> DateTime
+  desc Chwila w UTC.
+  example to_string(from_unix(1800000000)) == "2027-01-15 08:00:00"
+
+type ZoneError = UnknownZone
+
+fn zone(name: String) -> Zone | UnknownZone
+  desc Strefa o nazwie z bazy IANA, np. `Europe/Warsaw`. Wystarczy raz, na początku programu.
+  example zone("Europe/Warszawa") == UnknownZone
+
+fn to_local(utc: DateTime, zone: Zone) -> DateTime
+  desc Data i godzina, którą w tej chwili pokazują zegary w strefie.
+  example
+    warsaw = zone("Europe/Warsaw") as Zone
+    to_string(to_local(midnight(parse_date("2027-01-01") as Date), warsaw)) == "2027-01-01 01:00:00"
+    to_string(to_local(midnight(parse_date("2027-07-01") as Date), warsaw)) == "2027-07-01 02:00:00"
+
+fn to_utc(local: DateTime, zone: Zone) -> DateTime
+  desc
+    Chwila w UTC, gdy zegary w strefie pokazują `local`.
+    Przy zmianie na czas zimowy godzina się powtarza i liczy się pierwsza. Godzina, którą zegary przeskakują, przesuwa się
+    do przodu o długość przeskoku. Tak samo robią Java i kalendarze (RFC 5545).
+  example
+    warsaw = zone("Europe/Warsaw") as Zone
+    to_string(to_utc(midnight(parse_date("2027-07-01") as Date), warsaw)) == "2027-06-30 22:00:00"

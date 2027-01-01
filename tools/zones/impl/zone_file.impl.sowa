@@ -1,0 +1,107 @@
+fn zone_text(file: Bytes) -> String | BadFile
+  // Na początku pliku stoją te same dane w starej postaci. Omijamy je.
+  if len(file) < 44
+    return BadFile
+  start = 44 + body_length(file, 0, 4)
+  if len(file) < start + 44 || at(file, start) != 84
+    return BadFile
+  count = number(file, start + 32)
+  times = start + 44
+  kinds = times + count * 8
+  types = kinds + count
+  var offset = number(file, types)
+  var offsets = [offset]
+  var steps = ""
+  var last = 0
+  var i = 0
+  while i < count
+    next = number(file, types + at(file, kinds + i) * 6)
+    // Zmianę samej nazwy, np. z BST na GMT, pomijamy. Ostatnia zostaje zawsze, bo od niej działa reguła.
+    if next != offset || i == count - 1
+      time = long_number(file, times + i * 8)
+      if position(offsets, next) == len(offsets)
+        offsets = offsets + [next]
+      steps = steps + " " + to_string(time - last) + " " + to_string(position(offsets, next))
+      last = time
+      offset = next
+    i = i + 1
+  footer = to_text(slice(file, start + 44 + body_length(file, start, 8), len(file))) as String or return BadFile
+  return join(offsets.map(o => to_string(o)), " ") + "|" + trim(steps) + "|" + try rule_text(trim(footer))
+
+fn body_length(file: Bytes, start: Int, time_size: Int) -> Int
+  times = number(file, start + 32)
+  return (times * (time_size + 1) + number(file, start + 36) * 6 + number(file, start + 40)
+    + number(file, start + 28) * (time_size + 4) + number(file, start + 24) + number(file, start + 20))
+
+// Cztery bajty ze znakiem, od najważniejszego.
+fn number(file: Bytes, start: Int) -> Int
+  n = ((at(file, start) * 256 + at(file, start + 1)) * 256 + at(file, start + 2)) * 256 + at(file, start + 3)
+  if n >= 2147483648
+    return n - 4294967296
+  return n
+
+fn long_number(file: Bytes, start: Int) -> Int
+  low = number(file, start + 4)
+  if low < 0
+    return number(file, start) * 4294967296 + low + 4294967296
+  return number(file, start) * 4294967296 + low
+
+fn position(list: List<Int>, wanted: Int) -> Int
+  var i = 0
+  while i < len(list)
+    if at(list, i) == wanted
+      return i
+    i = i + 1
+  return i
+
+fn rule_text(footer: String) -> String | BadFile
+  parts = split(footer, ",")
+  shown = split(trim(without_names(at(parts, 0))), " ")
+  if len(parts) == 1
+    return ""
+  if len(parts) != 3
+    return BadFile
+  // W tym zapisie przesunięcie ma odwrotny znak: CET-1 to godzina przed UTC.
+  first = 0 - try seconds(at(shown, 0))
+  var other = first + 3600
+  if len(shown) == 2
+    other = 0 - try seconds(at(shown, 1))
+  return to_string(first) + " " + to_string(other) + " " + try change_text(at(parts, 1)) + " " + try change_text(at(parts, 2))
+
+// "CET-1CEST" daje " -1 ", a "<+1030>-10:30<+11>-11" daje " -10:30 -11".
+fn without_names(text: String) -> String
+  var out = ""
+  var inside = false
+  for c in chars(text)
+    if c == "<"
+      inside = true
+    if inside || matches(c, "^[A-Za-z]$")
+      if out == "" || not matches(out, " $")
+        out = out + " "
+    else
+      out = out + c
+    if c == ">"
+      inside = false
+  return out
+
+// "M10.5.0/3" to miesiąc, tydzień, dzień tygodnia i godzina, domyślnie druga.
+fn change_text(text: String) -> String | BadFile
+  if not matches(text, "^M[0-9]+[.][0-9][.][0-9](/.+)?$")
+    return BadFile
+  parts = split(drop_prefix(text, "M"), "/")
+  var time = 7200
+  if len(parts) == 2
+    time = try seconds(at(parts, 1))
+  return join(split(at(parts, 0), "."), " ") + " " + to_string(time)
+
+// "-10:30" to -37800.
+fn seconds(text: String) -> Int | BadFile
+  var total = 0
+  var size = 3600
+  for part in split(drop_prefix(text, "-"), ":")
+    n = parse_int(part) as Int or return BadFile
+    total = total + n * size
+    size = size / 60
+  if starts_with(text, "-")
+    return 0 - total
+  return total

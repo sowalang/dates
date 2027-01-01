@@ -1,0 +1,124 @@
+// Człowiek nie musi tego czytać.
+
+// Pozwala zrobić DateTime z tekstu.
+type Moment
+  at: DateTime
+
+fn add_days(date: Date, days: Int) -> Date
+  return date_at(day_number(date.year, date.month, date.day) + days)
+
+fn days_between(from: Date, to: Date) -> Int
+  return day_number(to.year, to.month, to.day) - day_number(from.year, from.month, from.day)
+
+fn add_months(date: Date, months: Int) -> Date
+  total = date.year * 12 + date.month - 1 + months
+  year = total / 12
+  month = total % 12 + 1
+  return parse_date(day_text(year, month, min(date.day, month_length(year, month)))) as Date
+
+fn weekday(date: Date) -> Weekday
+  number = weekday_number(day_number(date.year, date.month, date.day))
+  return at([Sunday, Monday, Tuesday, Wednesday, Thursday, Friday, Saturday], number)
+
+fn date_of(time: DateTime) -> Date
+  return parse_date(day_text(time.year, time.month, time.day)) as Date
+
+fn midnight(date: Date) -> DateTime
+  return moment(day_text(date.year, date.month, date.day), 0)
+
+fn add_seconds(time: DateTime, seconds: Int) -> DateTime
+  return from_unix(to_unix(time) + seconds)
+
+fn seconds_between(from: DateTime, to: DateTime) -> Int
+  return to_unix(to) - to_unix(from)
+
+fn to_unix(utc: DateTime) -> Int
+  return ((day_number(utc.year, utc.month, utc.day) * 24 + utc.hour) * 60 + utc.minute) * 60 + utc.second
+
+fn from_unix(seconds: Int) -> DateTime
+  // Reszta z dzielenia liczby ujemnej jest w Sowie ujemna, a druga reszta robi z niej sekundę doby.
+  second = (seconds % 86400 + 86400) % 86400
+  return moment(to_string(date_at((seconds - second) / 86400)), second)
+
+fn moment(day: String, second: Int) -> DateTime
+  time = two(second / 3600) + ":" + two(second / 60 % 60) + ":" + two(second % 60)
+  result = ("{\"at\":\"" + day + "T" + time + "\"}") as Moment
+  return result.at
+
+// Linia z zone_data ma trzy części rozdzielone "|":
+// 1. przesunięcia względem UTC w sekundach, pierwsze obowiązuje przed pierwszą zmianą,
+// 2. zmiany: sekundy od poprzedniej zmiany, a przy pierwszej od 1970 roku, i numer przesunięcia,
+// 3. reguła na lata po ostatniej zmianie albo nic, gdy zmian już nie ma.
+fn zone(name: String) -> Zone | UnknownZone
+  parts = split(zone_data(main_name(name)), "|")
+  if len(parts) != 3
+    return UnknownZone
+  table = numbers(at(parts, 0))
+  steps = numbers(at(parts, 1))
+  var changes = []
+  var offsets = [at(table, 0)]
+  var second = 0
+  var i = 0
+  while i < len(steps)
+    second = second + at(steps, i)
+    changes = changes + [second]
+    offsets = offsets + [at(table, at(steps, i + 1))]
+    i = i + 2
+  return Zone(changes: changes, offsets: offsets, rule: numbers(at(parts, 2)))
+
+fn numbers(text: String) -> List<Int>
+  return parse_ints(text) as List<Int>
+
+fn to_local(utc: DateTime, zone: Zone) -> DateTime
+  second = to_unix(utc)
+  return from_unix(second + offset_at(second, zone))
+
+fn to_utc(local: DateTime, zone: Zone) -> DateTime
+  // Przesunięcie nigdy nie przekracza 16 godzin, więc doba wcześniej jest na pewno przed tą chwilą, a doba później po niej.
+  second = to_unix(local)
+  before = offset_at(second - 86400, zone)
+  after = offset_at(second + 86400, zone)
+  if offset_at(second - before, zone) != before && offset_at(second - after, zone) == after
+    return from_unix(second - after)
+  return from_unix(second - before)
+
+// O ile sekund zegary w strefie wyprzedzają UTC.
+fn offset_at(second: Int, zone: Zone) -> Int
+  count = len(zone.changes)
+  if len(zone.rule) > 0 && (count == 0 || second >= at(zone.changes, count - 1))
+    return offset_from_rule(second, zone.rule)
+  // Ile zmian już było.
+  var low = 0
+  var high = count
+  while low < high
+    middle = (low + high) / 2
+    if at(zone.changes, middle) <= second
+      low = middle + 1
+    else
+      high = middle
+  return at(zone.offsets, low)
+
+// Reguła to dwa przesunięcia i dwie zmiany w roku. Każda zmiana to miesiąc, numer tygodnia, dzień tygodnia i sekunda dnia.
+fn offset_from_rule(second: Int, rule: List<Int>) -> Int
+  first = at(rule, 0)
+  other = at(rule, 1)
+  // Dodane 719529 dni, od 31 grudnia roku -1 do 1970, trzyma dzielną z dala od liczb ujemnych.
+  year = year_of((second + first + 62167305600) / 86400 - 719529)
+  start = rule_day(year, at(rule, 2), at(rule, 3), at(rule, 4)) * 86400 + at(rule, 5) - first
+  end = rule_day(year, at(rule, 6), at(rule, 7), at(rule, 8)) * 86400 + at(rule, 9) - other
+  if start < end
+    if second >= start && second < end
+      return other
+    return first
+  if second >= end && second < start
+    return first
+  return other
+
+// Numer dnia dla np. drugiej niedzieli marca. Tydzień 5 to ostatni taki dzień w miesiącu.
+fn rule_day(year: Int, month: Int, week: Int, day: Int) -> Int
+  start = day_number(year, month, 1)
+  first = start + (day - weekday_number(start) + 7) % 7
+  found = first + (week - 1) * 7
+  if found >= start + month_length(year, month)
+    return found - 7
+  return found
