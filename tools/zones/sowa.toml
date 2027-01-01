@@ -1,4 +1,4 @@
-# Robi impl/zone_data.impl.sowa biblioteki dates z bazy stref IANA. Jak uruchomić: README.md.
+# Robi impl/zone_data.impl.sowa biblioteki time z bazy stref IANA. Jak uruchomić: README.md.
 [project]
 name = "zones"
 

@@ -1,11 +1,11 @@
-# dates
+# time
 
 Biblioteka w języku [Sowa](https://github.com/sowalang/sowa): terminy, różnice dat i strefy czasowe.
 
 **Wersje 0.x są próbne.** Funkcje i typy mogą się zmienić w każdej wersji. Biblioteka wymaga Sowy nowszej niż 0.3.0.
 
 ```sh
-sowa add https://github.com/sowalang/dates
+sowa add https://github.com/sowalang/time
 ```
 
 ## Jak użyć
@@ -14,18 +14,18 @@ Termin płatności i liczba dni po terminie:
 
 ```
 fn due_on(issued_on: Date) -> Date
-  return dates.add_days(issued_on, 14)
+  return time.add_days(issued_on, 14)
 
 fn days_late(due_on: Date, today: Date) -> Int
-  return max(0, dates.days_between(due_on, today))
+  return max(0, time.days_between(due_on, today))
 ```
 
 Godzina u odbiorcy. Strefę wystarczy wczytać raz, na początku programu, a potem przekazywać ją do funkcji:
 
 ```
 fn main(clock: Clock, terminal: Terminal)
-  warsaw = dates.zone("Europe/Warsaw") as dates.Zone
-  terminal.write(to_string(dates.to_local(clock.utc(), warsaw)) + "\n")
+  warsaw = time.zone("Europe/Warsaw") as time.Zone
+  terminal.write(to_string(time.to_local(clock.utc(), warsaw)) + "\n")
 ```
 
 **Chwilę bierz z `clock.utc()`, a nie z `clock.now()`.** `clock.now()` daje godzinę w strefie komputera, a funkcje ze strefami i `to_unix` liczą od UTC. W bazie też trzymaj czas w UTC, a na strefę zamieniaj go dopiero przy pokazywaniu.
@@ -42,11 +42,11 @@ fn main(clock: Clock, terminal: Terminal)
 | godzinę w innej strefie | `zone`, a potem `to_local` |
 | chwilę w UTC z godziny wpisanej przez człowieka | `zone`, a potem `to_utc` |
 
-Wszystkie funkcje opisuje [src/dates.sowa](src/dates.sowa).
+Wszystkie funkcje opisuje [src/time.sowa](src/time.sowa).
 
 ## Co warto wiedzieć
 
-- **`dates` to w aplikacji zajęta nazwa.** Zmienna i parametr nie mogą się tak nazywać, bo `sowa check` zgłasza błąd `dates to nazwa biblioteki z [libraries]; zmień nazwę`. Nazwij listę dat np. `days` albo `due_dates`. Pole rekordu może nazywać się `dates`.
+- **`time` to w aplikacji zajęta nazwa.** Zmienna i parametr nie mogą się tak nazywać, bo `sowa check` zgłasza błąd `time to nazwa biblioteki z [libraries]; zmień nazwę`. Nazwij chwilę np. `now` albo `sent_at`. Pole rekordu i argument mogą nazywać się `time`.
 - **31 stycznia i miesiąc to 28 lutego.** Kolejne terminy licz więc zawsze od pierwszej daty: `add_months(start, 2)`, a nie dwa razy po miesiącu, bo wtedy zamiast 31 marca wychodzi 28 marca.
 - **Jesienią jedna godzina się powtarza.** 31 października 2027 o 2:30 jest w Warszawie dwa razy. `to_utc` wybiera pierwszy.
 - **Wiosną jednej godziny nie ma.** 28 marca 2027 o 2:30 zegary w Warszawie pokazują już 3:30 i tak liczy to `to_utc`.

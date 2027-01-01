@@ -35,5 +35,5 @@ fn code(version: String, others: String, zones: String) -> String
     + "// Baza stref IANA, wydanie " + version + ": https://www.iana.org/time-zones\n\n"
     + "// Ta sama strefa może mieć kilka nazw, a dane stoją przy jednej.\n"
     + "fn main_name(name: String) -> String\n  match name\n" + others + "    _ => return name\n\n"
-    + "// Zapis objaśnia dates.impl.sowa.\n"
+    + "// Zapis objaśnia time.impl.sowa.\n"
     + "fn zone_data(name: String) -> String\n  match name\n" + zones + "    _ => return \"\"\n")
