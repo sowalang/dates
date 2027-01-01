@@ -2,7 +2,7 @@
 
 Biblioteka w języku [Sowa](https://github.com/sowalang/sowa): terminy, różnice dat i strefy czasowe.
 
-**Wersje 0.x są próbne.** Funkcje i typy mogą się zmienić w każdej wersji. Biblioteka wymaga Sowy nowszej niż 0.3.0.
+**Wersje 0.x są próbne.** Funkcje i typy mogą się zmienić w każdej wersji. Biblioteka wymaga Sowy 0.3.1.
 
 ```sh
 sowa add https://github.com/sowalang/time
@@ -29,6 +29,8 @@ fn main(clock: Clock, terminal: Terminal)
 ```
 
 **Chwilę bierz z `clock.utc()`, a nie z `clock.now()`.** `clock.now()` daje godzinę w strefie komputera, a funkcje ze strefami i `to_unix` liczą od UTC. W bazie też trzymaj czas w UTC, a na strefę zamieniaj go dopiero przy pokazywaniu.
+
+Sowa 0.3.1 nie ma jeszcze `clock.utc()`, będzie w następnej wersji. Do tego czasu weź `clock.now()` i uruchamiaj program z `TZ=UTC`.
 
 | Chcę | Funkcja |
 |---|---|
