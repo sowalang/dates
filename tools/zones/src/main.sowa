@@ -1,4 +1,4 @@
-desc Zamienia bazę stref IANA na kod biblioteki dates.
+desc Zamienia bazę stref IANA na kod biblioteki time.
 
 fn main(terminal: Terminal, database: Files, library: Files)
   desc Czyta `tzdata.zi` i pliki stref, a zapisuje `zone_data.impl.sowa`.

@@ -259,7 +259,7 @@ fn main_name(name: String) -> String
     "Pacific/Truk" => return "Pacific/Port_Moresby"
     _ => return name
 
-// Zapis objaśnia dates.impl.sowa.
+// Zapis objaśnia time.impl.sowa.
 fn zone_data(name: String) -> String
   match name
     "Pacific/Tongatapu" => return "44352 44400 46800 50400|-767189952 1 483148752 2 1223256000 3 14169600 2 19958400 3 7254000 2 24195600 3 7254000 2 466304400 3 6048000 2|"

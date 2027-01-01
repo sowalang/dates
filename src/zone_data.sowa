@@ -5,5 +5,5 @@ fn main_name(name: String) -> String
   example main_name("Poland") == "Europe/Warsaw"
 
 fn zone_data(name: String) -> String
-  desc Zmiany czasu w strefie, a dla nieznanej nazwy pusty tekst. Zapis objaśnia `impl/dates.impl.sowa`.
+  desc Zmiany czasu w strefie, a dla nieznanej nazwy pusty tekst. Zapis objaśnia `impl/time.impl.sowa`.
   example zone_data("Asia/Kathmandu") == "20476 19800 20700|-1577943676 1 2082845476 2|"
