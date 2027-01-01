@@ -18,6 +18,15 @@ test Długość miesiąca
   month_length(2027, 4) == 30
   month_length(2027, 2) == 28
   month_length(2000, 2) == 29
+  month_length(1900, 2) == 28
+  month_length(2028, 2) == 29
+  month_length(2100, 2) == 28
+
+test Luty 1900 ma 28 dni, chociaż 1900 dzieli się przez 4
+  add_days(day("1900-02-28"), 1) == day("1900-03-01")
+  add_days(day("1900-03-01"), -1) == day("1900-02-28")
+  days_between(day("1900-01-01"), day("1901-01-01")) == 365
+  weekday(day("1900-03-01")) == Thursday
 
 test Rok na granicy lat, także tuż poza kalendarzem
   year_of(day_number(0, 1, 1)) == 0

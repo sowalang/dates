@@ -13,6 +13,7 @@ test Warszawa przechodzi na czas zimowy, a z powtórzonej godziny liczy się pie
   shown("2027-10-31 01:00:00", "Europe/Warsaw") == "2027-10-31 02:00:00"
   utc("2027-10-31 01:59:59", "Europe/Warsaw") == "2027-10-30 23:59:59"
   utc("2027-10-31 02:00:00", "Europe/Warsaw") == "2027-10-31 00:00:00"
+  utc("2027-10-31 02:30:00", "Europe/Warsaw") == "2027-10-31 00:30:00"
   utc("2027-10-31 02:59:59", "Europe/Warsaw") == "2027-10-31 00:59:59"
   utc("2027-10-31 03:00:00", "Europe/Warsaw") == "2027-10-31 02:00:00"
 

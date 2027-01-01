@@ -25,10 +25,10 @@ Godzina u odbiorcy. Strefę wystarczy wczytać raz, na początku programu, a pot
 ```
 fn main(clock: Clock, terminal: Terminal)
   warsaw = dates.zone("Europe/Warsaw") as dates.Zone
-  terminal.write(to_string(dates.to_local(clock.now(), warsaw)) + "\n")
+  terminal.write(to_string(dates.to_local(clock.utc(), warsaw)) + "\n")
 ```
 
-**Uruchamiaj taki program z `TZ=UTC`.** `clock.now()` daje godzinę w strefie komputera, a funkcje ze strefami liczą od UTC. W bazie też trzymaj czas w UTC, a na strefę zamieniaj go dopiero przy pokazywaniu.
+**Chwilę bierz z `clock.utc()`, a nie z `clock.now()`.** `clock.now()` daje godzinę w strefie komputera, a funkcje ze strefami i `to_unix` liczą od UTC. W bazie też trzymaj czas w UTC, a na strefę zamieniaj go dopiero przy pokazywaniu.
 
 | Chcę | Funkcja |
 |---|---|
@@ -46,6 +46,7 @@ Wszystkie funkcje opisuje [src/dates.sowa](src/dates.sowa).
 
 ## Co warto wiedzieć
 
+- **`dates` to w aplikacji zajęta nazwa.** Zmienna i parametr nie mogą się tak nazywać, bo `sowa check` zgłasza błąd `dates to nazwa biblioteki z [libraries]; zmień nazwę`. Nazwij listę dat np. `days` albo `due_dates`. Pole rekordu może nazywać się `dates`.
 - **31 stycznia i miesiąc to 28 lutego.** Kolejne terminy licz więc zawsze od pierwszej daty: `add_months(start, 2)`, a nie dwa razy po miesiącu, bo wtedy zamiast 31 marca wychodzi 28 marca.
 - **Jesienią jedna godzina się powtarza.** 31 października 2027 o 2:30 jest w Warszawie dwa razy. `to_utc` wybiera pierwszy.
 - **Wiosną jednej godziny nie ma.** 28 marca 2027 o 2:30 zegary w Warszawie pokazują już 3:30 i tak liczy to `to_utc`.
