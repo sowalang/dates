@@ -1,0 +1,29 @@
+desc Dni kalendarza jako kolejne liczby. Tylko do użytku biblioteki.
+
+fn day_number(year: Int, month: Int, day: Int) -> Int
+  desc Ile dni minęło od 1 stycznia 1970.
+  example day_number(1970, 1, 1) == 0
+  example day_number(2000, 3, 1) == 11017
+
+fn date_at(number: Int) -> Date
+  desc Odwrotność {day_number}. Data spoza lat 0–9999 to błąd programu.
+  example to_string(date_at(11017)) == "2000-03-01"
+
+fn year_of(number: Int) -> Int
+  desc Rok, w którym jest ten dzień. Działa też tuż poza latami 0–9999.
+  example year_of(day_number(2027, 12, 31)) == 2027
+  example year_of(day_number(2028, 1, 1)) == 2028
+
+fn weekday_number(number: Int) -> Int
+  desc Dzień tygodnia dla numeru dnia: 0 to niedziela, a 6 sobota.
+  example weekday_number(day_number(2027, 1, 1)) == 5
+
+fn month_length(year: Int, month: Int) -> Int
+  example month_length(2028, 2) == 29
+  example month_length(2100, 2) == 28
+
+fn day_text(year: Int, month: Int, day: Int) -> String
+  example day_text(27, 1, 5) == "0027-01-05"
+
+fn two(n: Int) -> String
+  example two(7) == "07"

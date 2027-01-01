@@ -1,0 +1,39 @@
+fn main(terminal: Terminal, database: Files, library: Files)
+  match library_code(database)
+    String code =>
+      match library.write("zone_data.impl.sowa", code)
+        FileError e =>
+          terminal.write_error("nie da się zapisać zone_data.impl.sowa: " + to_string(e) + "\n")
+          return terminal.exit(1)
+        _ => terminal.write("zapisane: zone_data.impl.sowa\n")
+    BadZone bad =>
+      terminal.write_error("nie rozumiem strefy " + bad.name + "\n")
+      return terminal.exit(1)
+    _ =>
+      terminal.write_error("w tzdb/ brakuje pliku, zobacz README.md\n")
+      return terminal.exit(1)
+
+fn library_code(database: Files) -> String | BadZone | FileError | NotText
+  list = try database.read("tzdata.zi")
+  var zones = ""
+  var others = ""
+  for line in split(list, "\n")
+    words = split(line, " ")
+    if at(words, 0) == "Z" && at(words, 1) != "Factory"
+      name = at(words, 1)
+      data = zone_text(try database.read_bytes(name)) as String or return BadZone(name: name)
+      zones = zones + arm(name, data)
+    if at(words, 0) == "L"
+      others = others + arm(at(words, 2), at(words, 1))
+  return code(drop_prefix(at(split(list, "\n"), 0), "# version "), others, zones)
+
+fn arm(name: String, result: String) -> String
+  return "    \"" + name + "\" => return \"" + result + "\"\n"
+
+fn code(version: String, others: String, zones: String) -> String
+  return ("// Plik robi tools/zones. Nie zmieniaj go ręcznie.\n"
+    + "// Baza stref IANA, wydanie " + version + ": https://www.iana.org/time-zones\n\n"
+    + "// Ta sama strefa może mieć kilka nazw, a dane stoją przy jednej.\n"
+    + "fn main_name(name: String) -> String\n  match name\n" + others + "    _ => return name\n\n"
+    + "// Zapis objaśnia dates.impl.sowa.\n"
+    + "fn zone_data(name: String) -> String\n  match name\n" + zones + "    _ => return \"\"\n")

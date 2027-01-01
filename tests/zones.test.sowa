@@ -1,0 +1,70 @@
+test Warszawa przechodzi na czas letni
+  shown("2027-03-28 00:59:59", "Europe/Warsaw") == "2027-03-28 01:59:59"
+  shown("2027-03-28 01:00:00", "Europe/Warsaw") == "2027-03-28 03:00:00"
+
+test Godziny, którą zegary przeskakują, nie ma, więc przesuwa się do przodu
+  utc("2027-03-28 01:59:59", "Europe/Warsaw") == "2027-03-28 00:59:59"
+  utc("2027-03-28 02:00:00", "Europe/Warsaw") == "2027-03-28 01:00:00"
+  utc("2027-03-28 02:30:00", "Europe/Warsaw") == "2027-03-28 01:30:00"
+  utc("2027-03-28 03:00:00", "Europe/Warsaw") == "2027-03-28 01:00:00"
+
+test Warszawa przechodzi na czas zimowy, a z powtórzonej godziny liczy się pierwsza
+  shown("2027-10-31 00:59:59", "Europe/Warsaw") == "2027-10-31 02:59:59"
+  shown("2027-10-31 01:00:00", "Europe/Warsaw") == "2027-10-31 02:00:00"
+  utc("2027-10-31 01:59:59", "Europe/Warsaw") == "2027-10-30 23:59:59"
+  utc("2027-10-31 02:00:00", "Europe/Warsaw") == "2027-10-31 00:00:00"
+  utc("2027-10-31 02:59:59", "Europe/Warsaw") == "2027-10-31 00:59:59"
+  utc("2027-10-31 03:00:00", "Europe/Warsaw") == "2027-10-31 02:00:00"
+
+test Historia zmian w strefie
+  shown("1915-08-04 22:35:59", "Europe/Warsaw") == "1915-08-04 23:59:59"
+  shown("1915-08-04 22:36:00", "Europe/Warsaw") == "1915-08-04 23:36:00"
+  shown("1944-07-01 12:00:00", "Europe/Warsaw") == "1944-07-01 14:00:00"
+  shown("1960-07-01 12:00:00", "Europe/Warsaw") == "1960-07-01 14:00:00"
+  shown("1970-07-01 12:00:00", "Europe/Warsaw") == "1970-07-01 13:00:00"
+
+test Londyn przez całą dobę w czasie letnim 1970, a zmiana samej nazwy nie myli reguły
+  shown("1970-01-01 12:00:00", "Europe/London") == "1970-01-01 13:00:00"
+  shown("2022-03-13 09:00:00", "America/Ojinaga") == "2022-03-13 03:00:00"
+  shown("2022-10-30 08:00:00", "America/Ojinaga") == "2022-10-30 02:00:00"
+  shown("2022-11-06 08:00:00", "America/Ojinaga") == "2022-11-06 02:00:00"
+
+test Zmiana, gdy miesiąc zaczyna się w niedzielę, i gdy piąta niedziela jest już w następnym
+  shown("2026-03-08 06:59:59", "America/New_York") == "2026-03-08 01:59:59"
+  shown("2026-03-08 07:00:00", "America/New_York") == "2026-03-08 03:00:00"
+  shown("2029-03-25 00:59:59", "Europe/Warsaw") == "2029-03-25 01:59:59"
+  shown("2029-03-25 01:00:00", "Europe/Warsaw") == "2029-03-25 03:00:00"
+
+test Na półkuli południowej lato jest na przełomie roku
+  shown("2030-01-01 00:00:00", "Australia/Sydney") == "2030-01-01 11:00:00"
+  shown("2030-07-01 00:00:00", "Australia/Sydney") == "2030-07-01 10:00:00"
+  shown("2030-04-06 15:59:59", "Australia/Sydney") == "2030-04-07 02:59:59"
+  shown("2030-04-06 16:00:00", "Australia/Sydney") == "2030-04-07 02:00:00"
+  shown("2030-10-05 16:00:00", "Australia/Sydney") == "2030-10-06 03:00:00"
+
+test Nietypowe przesunięcia i reguły
+  shown("2027-01-01 00:00:00", "Asia/Kathmandu") == "2027-01-01 05:45:00"
+  shown("2027-07-01 00:00:00", "Asia/Kolkata") == "2027-07-01 05:30:00"
+  shown("2027-01-01 00:00:00", "Pacific/Chatham") == "2027-01-01 13:45:00"
+  shown("2027-07-01 00:00:00", "Pacific/Chatham") == "2027-07-01 12:45:00"
+  shown("2027-07-01 00:00:00", "Europe/Dublin") == "2027-07-01 01:00:00"
+  shown("2027-01-01 00:00:00", "Europe/Dublin") == "2027-01-01 00:00:00"
+  shown("2027-07-01 00:00:00", "Australia/Lord_Howe") == "2027-07-01 10:30:00"
+  shown("2027-01-01 00:00:00", "UTC") == "2027-01-01 00:00:00"
+
+test Samoa pominęła cały dzień
+  shown("2011-12-30 09:59:59", "Pacific/Apia") == "2011-12-29 23:59:59"
+  shown("2011-12-30 10:00:00", "Pacific/Apia") == "2011-12-31 00:00:00"
+  utc("2011-12-30 12:00:00", "Pacific/Apia") == "2011-12-30 22:00:00"
+
+test Strefa ma kilka nazw
+  shown("2027-07-01 00:00:00", "Poland") == "2027-07-01 02:00:00"
+  shown("2027-07-01 00:00:00", "Europe/Kiev") == shown("2027-07-01 00:00:00", "Europe/Kyiv")
+  zone("") == UnknownZone
+  zone("europe/warsaw") == UnknownZone
+
+test Krańce kalendarza
+  utc("9999-12-31 00:00:00", "Europe/Warsaw") == "9999-12-30 23:00:00"
+  utc("9999-12-31 12:00:00", "America/New_York") == "9999-12-31 17:00:00"
+  utc("0000-01-01 12:00:00", "Europe/Warsaw") == "0000-01-01 10:36:00"
+  shown("9999-12-31 12:00:00", "Europe/Warsaw") == "9999-12-31 13:00:00"

@@ -1,0 +1,32 @@
+test Ostatni dzień każdego miesiąca
+  days_between(day("2026-12-31"), day("2027-01-31")) == 31
+  add_days(day("2026-12-31"), 31) == day("2027-01-31")
+  add_days(day("2026-12-31"), 59) == day("2027-02-28")
+  add_days(day("2026-12-31"), 90) == day("2027-03-31")
+  add_days(day("2026-12-31"), 120) == day("2027-04-30")
+  add_days(day("2026-12-31"), 151) == day("2027-05-31")
+  add_days(day("2026-12-31"), 181) == day("2027-06-30")
+  add_days(day("2026-12-31"), 212) == day("2027-07-31")
+  add_days(day("2026-12-31"), 243) == day("2027-08-31")
+  add_days(day("2026-12-31"), 273) == day("2027-09-30")
+  add_days(day("2026-12-31"), 304) == day("2027-10-31")
+  add_days(day("2026-12-31"), 334) == day("2027-11-30")
+  add_days(day("2026-12-31"), 365) == day("2027-12-31")
+
+test Długość miesiąca
+  month_length(2027, 1) == 31
+  month_length(2027, 4) == 30
+  month_length(2027, 2) == 28
+  month_length(2000, 2) == 29
+
+test Rok na granicy lat, także tuż poza kalendarzem
+  year_of(day_number(0, 1, 1)) == 0
+  year_of(day_number(0, 1, 1) - 1) == -1
+  year_of(day_number(0, 12, 31)) == 0
+  year_of(day_number(1, 1, 1)) == 1
+  year_of(day_number(2000, 12, 31)) == 2000
+  year_of(day_number(2001, 1, 1)) == 2001
+  year_of(day_number(2036, 12, 31)) == 2036
+  year_of(day_number(2104, 1, 1)) == 2104
+  year_of(day_number(2100, 1, 1)) == 2100
+  year_of(day_number(9999, 12, 31) + 1) == 10000

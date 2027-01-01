@@ -1,0 +1,15 @@
+fn day(text: String) -> Date
+  return parse_date(text) as Date
+
+fn time(text: String) -> DateTime
+  desc Chwila zapisana jak w `to_string`, np. `2027-03-28 01:00:00`.
+  clock = parse_ints(join(split(at(split(text, " "), 1), ":"), " ")) as List<Int>
+  return add_seconds(midnight(day(at(split(text, " "), 0))), (at(clock, 0) * 60 + at(clock, 1)) * 60 + at(clock, 2))
+
+fn shown(moment: String, name: String) -> String
+  desc Co pokazują zegary w strefie, gdy w UTC jest `moment`.
+  return to_string(to_local(time(moment), zone(name) as Zone))
+
+fn utc(local: String, name: String) -> String
+  desc Która godzina jest w UTC, gdy zegary w strefie pokazują `local`.
+  return to_string(to_utc(time(local), zone(name) as Zone))

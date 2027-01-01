@@ -1,0 +1,11 @@
+# Robi impl/zone_data.impl.sowa biblioteki dates z bazy stref IANA. Jak uruchomić: README.md.
+[project]
+name = "zones"
+
+[resources]
+database = { type = "Files", dir = "tzdb" }
+library = { type = "Files", dir = "../../impl" }
+
+[resources.test]
+database = { type = "Files", dir = "memory" }
+library = { type = "Files", dir = "memory" }

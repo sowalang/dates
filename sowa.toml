@@ -1,0 +1,3 @@
+# Biblioteka: projekt bez main. Publiczne jest to, co stoi w src/dates.sowa.
+[project]
+name = "dates"

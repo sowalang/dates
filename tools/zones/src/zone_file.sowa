@@ -1,0 +1,12 @@
+desc Jedna strefa: z pliku TZif (RFC 9636) na linię tekstu dla biblioteki.
+
+type ZoneError = BadFile | BadZone(name: String)
+
+fn zone_text(file: Bytes) -> String | BadFile
+  desc Przesunięcia, zmiany i reguła na kolejne lata, rozdzielone `|`. Zapis objaśnia `impl/dates.impl.sowa` biblioteki.
+
+fn rule_text(footer: String) -> String | BadFile
+  desc Reguła z końca pliku zapisana liczbami. Strefa bez zmian w przyszłości nie ma reguły, więc wynik jest pusty.
+  example rule_text("CET-1CEST,M3.5.0,M10.5.0/3") == "3600 7200 3 5 0 7200 10 5 0 10800"
+  example rule_text("<-02>2<-01>,M3.5.0/-1,M10.5.0/0") == "-7200 -3600 3 5 0 -3600 10 5 0 0"
+  example rule_text("MSK-3") == ""
